@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import PostCard from "../../Components/PostCard";
-import { getPosts, categories } from "../../Data/posts";
+import { useFetch, toList } from "../../Data/api";
+import { categories } from "../../Data/posts";
 
 export default function Post() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
-  const list = getPosts().filter((p) =>
+  const { data, loading, error } = useFetch("/posts?limit=100");
+  const list = toList(data).filter((p) =>
     (category === "All" || p.category === category) && p.title.toLowerCase().includes(query.toLowerCase()));
   return (
     <>
@@ -19,8 +21,10 @@ export default function Post() {
         <div className="tabs">{["All", ...categories].map((c) => (
           <button key={c} className={c === category ? "on" : ""} onClick={() => setCategory(c)}>{c}</button>
         ))}</div>
+        {loading && <p className="muted">Loading...</p>}
+        {error && <p style={{ color: "#ef4444" }}>{error}</p>}
         <div className="grid">{list.map((p) => <PostCard key={p.id} post={p} />)}</div>
-        {!list.length && <p className="muted">No posts found.</p>}
+        {!loading && !error && !list.length && <p className="muted">No posts found.</p>}
       </section>
     </>
   );

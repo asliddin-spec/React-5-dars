@@ -11,7 +11,7 @@ export default function Sidebar() {
         <NavLink to="/admin/posts"><FileText size={18} />Posts</NavLink>
         <NavLink to="/admin/create"><Plus size={18} />Create Post</NavLink>
       </nav>
-      <Link to="/login" className="logout"><LogOut size={18} />Logout</Link>
+      <Link to="/login" className="logout" onClick={() => localStorage.removeItem("token")}><LogOut size={18} />Logout</Link>
     </aside>
   );
 }

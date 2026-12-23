@@ -5,7 +5,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import Home from "./Pages/public/Home";
 import Post from "./Pages/public/Post";
 import PostDeteil from "./Pages/public/PostDeteil";
-import Login from "./Pages/auth/Login";
+import Login from "./Pages/auth/login";
 import Dashboard from "./Pages/admin/Dashboard";
 import CreatePost from "./Pages/admin/CreatePost";
 import AdminPosts from "./Pages/admin/AdminPosts";

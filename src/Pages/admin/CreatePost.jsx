@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Upload } from "lucide-react";
-import { getPosts, savePosts, categories } from "../../Data/posts";
+import { api } from "../../Data/api";
+import { categories } from "../../Data/posts";
 
 export default function CreatePost() {
   const navigate = useNavigate();
-  const id = Number(useSearchParams()[0].get("id"));
-  const old = getPosts().find((p) => p.id === id);
-  const [form, setForm] = useState(old || { title: "", content: "", category: "", image: "" });
+  const id = useSearchParams()[0].get("id");
+  const [form, setForm] = useState({ title: "", content: "", category: "", image: "" });
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  useEffect(() => {
+    if (id) api(`/posts/${id}`).then(({ post }) => setForm(post)).catch((e) => alert(e.message));
+  }, [id]);
 
   const upload = (file) => {
     if (!file) return;
@@ -18,24 +21,26 @@ export default function CreatePost() {
     reader.readAsDataURL(file);
   };
 
-  const publish = (e) => {
+  const publish = async (e) => {
     e.preventDefault();
-    const post = {
-      ...form, id: old?.id || Date.now(), status: "Published",
-      date: old?.date || new Date().toISOString().slice(0, 10),
-      excerpt: form.content ? form.content.slice(0, 90) : old.excerpt,
+    const body = {
+      title: form.title, content: form.content, category: form.category, status: "Published",
+      excerpt: form.excerpt || form.content.slice(0, 90),
+      image: form.image || "https://picsum.photos/800/500",
     };
-    savePosts(old ? getPosts().map((p) => (p.id === id ? post : p)) : [post, ...getPosts()]);
-    navigate("/admin");
+    try {
+      await api(id ? `/posts/${id}` : "/posts", { method: id ? "PUT" : "POST", body });
+      navigate("/admin");
+    } catch (err) { alert(err.message); }
   };
 
   return (
     <form className="page create" onSubmit={publish}>
-      <h1>{old ? "Edit Post" : "Create New Post"}</h1><p className="muted">Fill in the details to create a new blog post</p>
+      <h1>{id ? "Edit Post" : "Create New Post"}</h1><p className="muted">Fill in the details to create a new blog post</p>
       <div className="columns">
         <div className="card">
           <label>Post Title<input placeholder="Enter post title..." value={form.title} onChange={(e) => set("title", e.target.value)} required /></label>
-          <label>Content<textarea placeholder="Write your post content here..." value={form.content || ""} onChange={(e) => set("content", e.target.value)} required={!old} /></label>
+          <label>Content<textarea placeholder="Write your post content here..." value={form.content || ""} onChange={(e) => set("content", e.target.value)} required /></label>
         </div>
         <div>
           <div className="card"><h2>Post Settings</h2>

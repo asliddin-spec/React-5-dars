@@ -10,7 +10,7 @@ export default function PostsTable({ posts, onDelete }) {
           <tr key={p.id}>
             <td>{p.title}</td>
             <td><span className="tag">{p.category}</span></td>
-            <td className="muted">{p.date}</td>
+            <td className="muted">{p.createdAt?.slice(0, 10)}</td>
             <td><span className={`tag ${p.status}`}>{p.status}</span></td>
             <td><Link to={`/admin/create?id=${p.id}`} className="link">Edit</Link><button className="del" onClick={() => onDelete(p.id)}>Delete</button></td>
           </tr>
